@@ -1,0 +1,292 @@
+\chapter{Scheduler Implementation}
+\section{Analysis Classes}\label{sec:des_classi}
+% Centred figure
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=1\textwidth]{images/UML_analisi.png}
+    \caption{Analysis Class Diagram}
+    \label{fig:analysis_classes}
+\end{figure}
+
+% Numbered list
+\begin{enumerate}
+    \item \textbf{Repository:} represents the module that interfaces with the Scheduler. Every \texttt{submit()} operation for a participant's code (hence the \texttt{username} field) invokes the Scheduler.
+
+    \item \textbf{Scheduler:} responsible for managing all aspects of the system's core functionality. Key responsibilities of the class include: managing the test cases to be analysed, managing the free CPU slots, and handling the \texttt{TestResult} objects produced by the Profiler by writing them to the appropriate JSON files.
+
+    \item \textbf{TestCase:} represents the data for a single test case, including: the input to be fed to the code being profiled, the expected output value, and the difficulty group to which the individual test case belongs.
+
+    \item \textbf{TestResult:} represents the results of a single test case execution. The most significant fields are: the obtained output, whether the result is valid, and most importantly the statistics computed by the Profiler.
+
+    \item \textbf{Profiler:} the class invoked by the Scheduler, which executes the code using the input provided by the individual test case. During process execution, the Profiler measures two metrics: the peak memory used by the process (RSS)\footnote{https://en.wikipedia.org/wiki/Resident\_set\_size} and its execution time. Using this information, it produces \texttt{TestResult} objects that are subsequently handled by the Scheduler.
+
+    \item \textbf{Process:} represents an operating-system process. This is the executable to which the test case input is fed and whose statistics the Profiler aims to collect.
+\end{enumerate}
+
+
+The following pages analyse the technical aspects of the system implementation.
+
+\section{Choice of Language}
+The \texttt{scheduler.py} module is written in \textbf{Python}, a highly readable programming language that provides extensive libraries for multiprocessing and for measuring performance metrics --- in our case, memory usage and execution time.
+
+\section{Libraries Used}
+The main libraries used are:
+\begin{itemize}[itemsep=0.15cm,parsep=0cm]
+
+    \item \textbf{\texttt{subprocess}}: This Python standard-library module is crucial for managing child processes. It is used to execute external commands, such as compiling C++ code with \texttt{g++} and launching the profiling process.
+
+    \item \textbf{\texttt{psutil}}: A third-party library for system and process resource analysis and monitoring. It is used to obtain real-time performance statistics for a running process; in the context of the Scheduler, the focus is on memory usage and execution time. It can be installed via \texttt{pip} with the command \texttt{pip install psutil}.
+
+    \item \textbf{\texttt{multiprocessing}}: Provides an API for process management and inter-process communication. This library is fundamental for implementing parallelism in the code, allowing the Scheduler to manage multiple concurrent processes.
+
+    \item \textbf{\texttt{json, os}}: These two standard-library modules are essential for the module's basic functionality. \texttt{json} handles the encoding and decoding of data in JSON format, while \texttt{os} interacts with the operating system for file and directory management.
+
+    \item \textbf{flask}: A library that implements a \textit{web framework}, on which the Server implementation is based, enabling data exchange with the Client. This is achieved via Flask's \textit{App Routing} mechanism. Data is sent from the client via HTTP POST and retrieved using the \texttt{request.form()} method provided by the library itself.
+\end{itemize}
+
+\subsection{Main Classes of the Code}
+
+The \texttt{scheduler.py} module defines several principal classes that model the code-profiling system.
+These classes are not merely data containers; they also encapsulate the operational logic and the relationships between the various components.
+
+\begin{description}
+    \item[\texttt{Scheduler}] is the central class of the system. By inheriting from
+    \\\texttt{multiprocessing.Process}, the \texttt{Scheduler} class, when invoked with the \texttt{start()} method, acts as an autonomous process. It coordinates the entire profiling workflow, operating on the free-CPU queue (\texttt{\_free\_cpus}) and the queue of test cases awaiting processing (\texttt{\_ready\_tests}).
+
+    \item[\texttt{PPCode}] models the homonymous analysis class. Its main fields are:
+    \begin{itemize}
+        \item \textit{num\_tc}: the number of test cases to analyse for the given code;
+        \item \textit{folder\_path}: a method managed as a \texttt{@property} that returns the path from which to read and write the data received from the server;
+        \item \textit{cod\_file\_name}: the name of the source file to be compiled and executed;
+        \item \textit{key}: a \texttt{@property} method that returns the key by which each user's Challenge submission is identified across the various data structures;
+    \end{itemize}
+
+    \item[\texttt{TestCaseProcess}] is a class whose instances each contain the data for a single test (input, expected output, group, and information about the participant's username and the Challenge ID).
+    Instances, once created, are added to the \texttt{\_ready\_tests} queue, awaiting extraction and processing by the \texttt{Scheduler}.
+
+    \item[\texttt{TestCaseResult}] Models the results of a single test. Its instances are stored in \texttt{\_result\_list}. This structure underpins the mechanism for writing results to the appropriate \texttt{result.json} file.
+\end{description}
+
+The classes and data structures presented were designed to be shared among the processes spawned by the Scheduler.
+
+\section{JSON Formats Used by the System}
+In addition to receiving the file containing the challenge code, the main data exchanged between the system (server) and the Repository (client) occurs via the two JSON files already mentioned: \textit{testcase} and \textit{result}.
+
+\subsection{Test-Case Structure}
+The file is structured as a list of elements with identical fields, with the exception of the first element, which contains metadata external to the tests themselves: the participant's username, the challenge ID, and the programming language of the submitted code.
+
+\renewcommand{\lstlistingname}{Figure}
+\begin{lstlisting}[caption={Example of a testcase.json for an array-sorting challenge}, label={lst:json-testcase}, captionpos=b]
+[
+    {
+        "id_challenge": "ABX12",
+        "username": "mario_rossi",
+        "language": "cpp"
+    },
+    {
+        "id": "1",
+        "group": "easy",
+        "input": [7, 3, -3, 5, -10, 0, 3, 2],
+        "output": [-10, -3, 0, 2, 3, 3, 5]
+    },
+    {
+        "id": "2",
+        "group": "easy",
+        "input": [6, 8, 4, -5, 9, 9, -1],
+        "output": [-5, -1, 4, 8, 9, 9]
+    }
+]
+\end{lstlisting}
+
+
+\subsection{Result Structure}
+The result file contains two key fields:
+\begin{itemize}
+  \item \textbf{resultList}: list of results.
+  \item \textbf{valid}: a boolean value indicating whether an upload is possible based on the results and any applicable dependencies.
+\end{itemize}
+
+Each element of the list (\textbf{result}) has the following structure:
+
+\begin{itemize}
+  \item \textbf{validity}:
+  \begin{itemize}
+    \item \texttt{true} if the test was passed.
+      In this case, the \textit{stats} field is present, containing an object with the form:
+      \begin{lstlisting}
+      {
+        "executionTime": timeInSeconds,
+        "usedMemory": memoryInMiB
+      }
+      \end{lstlisting}
+      where the values represent the metrics recorded for the individual execution.
+
+    \item \texttt{false} if the test was not passed.
+      In this case, the \textbf{error} field is present, indicating the type of error.
+  \end{itemize}
+\end{itemize}
+
+Based on this data, the system provides feedback to the user, indicating which tests were passed or failed, along with any statistics or error messages.
+
+\newpage
+\begin{lstlisting}[caption={Possible results for the preceding test cases}, label={lst:json-result}, captionpos=b]
+{
+    "resultList": [
+        {
+            "idTest": 1,
+            "validity": true,
+            "error": null,
+            "output": "-10 -3 0 2 3 3 5",
+            "expectedOutput": "-10 -3 0 2 3 3 5",
+            "group": "easy",
+            "stats": {
+                "usedMemory": 0.01,
+                "executionTime": "0.000254"
+            }
+        },
+        {
+            "idTest": 2,
+            "validity": true,
+            "error": null,
+            "output": "-5 -1 4 8 9 9",
+            "expectedOutput": "-5 -1 4 8 9 9",
+            "group": "easy",
+            "stats": {
+                "usedMemory": 0.12,
+                "executionTime": "0.000246"
+            }
+        }
+    ],
+    "valid": true
+}
+
+
+\end{lstlisting}
+
+
+\section{The Scheduler Code}
+The Scheduler, implemented as a separate process (which is why it inherits from \texttt{multiprocessing.Process}), is responsible for managing and dispatching resources. Its \texttt{run()} method is the heart of this logic.
+
+\begin{minted}{python}
+class Scheduler(mp.Process):
+...
+def run(self):
+    n_cpu = psutil.cpu_count(logical=False) or 1
+    for i in range(n_cpu):
+        self._free_cpus.put(i)
+
+    running_procs: Dict[...] = {}
+    finished_procs: Dict[...] = {}
+
+    while True:
+        item = self._ready_tests.get()
+
+        if item == STOP_SENTINEL:
+            del running_procs
+            del finished_procs
+            break
+
+        key = item.code.key
+        if key not in running_procs:
+            running_procs[key] = manager.list()
+        if key not in finished_procs:
+            finished_procs[key] = manager.list()
+
+        core = self._free_cpus.get()
+
+        if isinstance(item, TestCaseProcess):
+            running_procs[key].append((core, item))
+            p = mp.Process(target=_profiling_process, args=(
+                item,
+                core,
+                self._result_list,
+                self._free_cpus,
+                running_procs[key],
+                finished_procs[key])
+            )
+            p.start()
+
+\end{minted}
+
+\texttt{run()} initialises the queue of physical cores available on the machine and enters a blocking wait loop. Each time a new test case is enqueued, the Scheduler dequeues a free core from \texttt{\_free\_cpus} and delegates execution to the auxiliary function \texttt{\_profiling\_process}, launched as a new process. This queue- and parallel-process-based model allows the system to efficiently handle multiple concurrent requests.
+
+\paragraph{Code Profiling}
+The \texttt{\_profiling\_process} function performs the actual code analysis. It runs on a dedicated core, ensuring that time and memory measurements are accurate and not affected by other running processes. Once \texttt{proc} is started, the function enters a polling loop, waking every \texttt{sampling\_interval} to collect updated statistics.
+
+\begin{minted}{python}
+def _profiling_process(
+        task: TestCaseProcess,
+        core_id: int,
+        result_q: dict,
+        free_cpus: mp.JoinableQueue,
+        running_list: List[Tuple[int, TestCaseProcess]],
+        finished_list: List[TestCaseProcess]):
+    try:
+        try:
+            psutil.Process().cpu_affinity([core_id])
+        except Exception:
+            pass
+
+        input_str = " ".join(map(str, task.input_val)) + "\n"
+        proc = psutil.Popen(
+            [task.code.exe_path],
+            stdout=PIPE, stdin=PIPE, stderr=PIPE, text=True)
+
+        proc.stdin.write(input_str)
+        proc.stdin.flush()
+        proc.stdin.close()
+
+        max_mem = 0
+        time_stat = proc.cpu_times()
+
+        while True:
+            time.sleep(1e-4)
+            if proc.poll() is not None:
+                break
+
+            try:
+                mem_sample = proc.memory_info().rss
+                if mem_sample:
+                    max_mem = max(mem_sample, max_mem)
+                time_stat = proc.cpu_times()
+            except psutil.Error:
+                pass
+        ...
+        res = TestCaseResult(...)
+        result_q[profiling_key].append(res.__dict__)
+
+    except Exception as e:
+        # <error write>
+    ...
+    if len(finished_list) == task.code.num_tc:
+        # <write to result.json>
+
+    free_cpus.put(core_id)
+
+\end{minted}
+
+This function uses the \texttt{psutil} library to launch the participant's code as a subprocess, monitoring its performance in real time. \\It should be noted that the memory value recorded in the results is the \textit{peak} memory consumed (\texttt{max\_mem}). Once execution is complete, the results are collected in a \texttt{TestCaseResult} object and stored in a shared list.
+As a final step, the used CPU core is returned to the queue, making it available for the next task.
+
+
+\section{Results}
+
+The following table shows the execution time of a single test case as a function of the total number of test cases in the queue.
+In the proposed experiment, the number of test cases analysed in parallel is six.
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{|c|c|}
+\hline
+\textbf{Number of test cases} & \textbf{Time (s)} \\
+    \hline
+    1   & 0.1021124  \\
+    25  & 0.1040612  \\
+    50  & 0.10354635 \\
+    75  & 0.10390305 \\
+    100 & 0.10227355 \\
+    \hline
+\end{tabular}
+\caption{Execution times as a function of the number of test cases}
+\label{tab:execution_times}
+\end{table}

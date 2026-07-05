@@ -1,0 +1,19 @@
+# Python caches
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Compiled executables
+*.out
+*.exe
+*.o
+*.obj
+
+# Temp files
+*.tmp
+*.log
+
+# IDE files
+.vscode/
+.idea/

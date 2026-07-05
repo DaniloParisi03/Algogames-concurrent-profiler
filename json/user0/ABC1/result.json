@@ -1,0 +1,125 @@
+{
+    "resultList": [
+        {
+            "idTest": 1,
+            "validity": true,
+            "error": null,
+            "output": "3",
+            "expectedOutput": "3",
+            "group": "easy",
+            "statistiche": {
+                "usedMemory": 116.75,
+                "executionTime": "0.190000"
+            }
+        },
+        {
+            "idTest": 2,
+            "validity": true,
+            "error": null,
+            "output": "8",
+            "expectedOutput": "8",
+            "group": "easy",
+            "statistiche": {
+                "usedMemory": 116.25,
+                "executionTime": "0.190000"
+            }
+        },
+        {
+            "idTest": 3,
+            "validity": true,
+            "error": null,
+            "output": "0",
+            "expectedOutput": "0",
+            "group": "medium",
+            "statistiche": {
+                "usedMemory": 116.875,
+                "executionTime": "0.190000"
+            }
+        },
+        {
+            "idTest": 4,
+            "validity": true,
+            "error": null,
+            "output": "60",
+            "expectedOutput": "60",
+            "group": "easy",
+            "statistiche": {
+                "usedMemory": 117.5,
+                "executionTime": "0.180000"
+            }
+        },
+        {
+            "idTest": 5,
+            "validity": true,
+            "error": null,
+            "output": "-10",
+            "expectedOutput": "-10",
+            "group": "medium",
+            "statistiche": {
+                "usedMemory": 116.75,
+                "executionTime": "0.190000"
+            }
+        },
+        {
+            "idTest": 6,
+            "validity": true,
+            "error": null,
+            "output": "0",
+            "expectedOutput": "0",
+            "group": "easy",
+            "statistiche": {
+                "usedMemory": 117.125,
+                "executionTime": "0.190000"
+            }
+        },
+        {
+            "idTest": 7,
+            "validity": true,
+            "error": null,
+            "output": "0",
+            "expectedOutput": "0",
+            "group": "medium",
+            "statistiche": {
+                "usedMemory": 117.625,
+                "executionTime": "0.190000"
+            }
+        },
+        {
+            "idTest": 8,
+            "validity": true,
+            "error": null,
+            "output": "70",
+            "expectedOutput": "70",
+            "group": "hard",
+            "statistiche": {
+                "usedMemory": 115.875,
+                "executionTime": "0.190000"
+            }
+        },
+        {
+            "idTest": 9,
+            "validity": true,
+            "error": null,
+            "output": "0",
+            "expectedOutput": "0",
+            "group": "easy",
+            "statistiche": {
+                "usedMemory": 116.125,
+                "executionTime": "0.180000"
+            }
+        },
+        {
+            "idTest": 10,
+            "validity": true,
+            "error": null,
+            "output": "0",
+            "expectedOutput": "0",
+            "group": "medium",
+            "statistiche": {
+                "usedMemory": 118.25,
+                "executionTime": "0.180000"
+            }
+        }
+    ],
+    "valid": true
+}

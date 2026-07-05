@@ -1,0 +1,64 @@
+\chapter{Scheduler Operating Logic}
+
+This chapter examines the principal design challenges of the system and the solutions adopted.
+
+\section{Profiling Considerations}
+
+For the application to function correctly, a system capable of managing concurrent statistical computations is required.
+
+One of the key challenges concerns the environment in which the processes under analysis are executed.
+
+Once a process is running, the operating system may activate a \textit{process migration} mechanism between cores, which has adverse side effects: \textit{cache misses} and \textit{TLB flushes}, both of which have a significant impact on a process's execution time.
+
+It is also worth noting that a smaller number of concurrently running processes enjoy more available resources --- such as larger contiguous memory blocks, greater CPU time, and greater availability of execution units (ALU/FPU).
+
+It is therefore impossible to compare data collected in a low-contention environment with data collected in the worst-case scenario, i.e.\ when all cores are saturated by a large number of concurrent processes.
+
+As a solution to these issues, a Scheduler was designed that dispatches each process to a single dedicated physical core, thereby isolating it and ensuring that the collected statistics are independent of the surrounding execution environment. If no free core or no test case is available, the Scheduler blocks and waits.
+
+\section{Sequence Diagrams}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{
+    images/Flowchart_funzionamento_scheduler.png}
+    \caption{Scheduler Operating Workflow}
+    \label{fig:workflow}
+\end{figure}
+
+\subsection{Interaction with the Scheduler}
+
+\hyperref[fig:sd1]{This sequence diagram} concisely illustrates the architecture of the distributed system used for code profiling. Communication begins with the \textbf{Client} (i.e.\ the Repository), which requests a service from the \textbf{Server} by transmitting the \texttt{testcase.json} and \texttt{codice.cpp} files. The Server saves the data and delegates processing to the \textbf{Scheduler}. This component is the heart of the system: it manages all operations, saving files to the \textbf{File System} and invoking the \textbf{Compiler} to produce the executable to be tested. Note that in the event of a compilation error, the error message will be included in the \texttt{result.json} file.
+
+If compilation succeeds, the Scheduler stores the test cases in the appropriate data structures, from which it retrieves the data needed to profile the code. The efficiency of this design lies in its separation of responsibilities: the Server handles requests, the Scheduler coordinates activities, and the Compiler and File System provide dedicated services.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{
+    images/Sequence_diagram.png}
+    \caption{System Sequence Diagram}
+    \label{fig:sd1}
+\end{figure}
+
+\newpage
+\subsection{Internal Operation of the Scheduler}
+
+This sequence diagram describes the internal operation of the \texttt{Scheduler}, focusing on how it manages the profiling of each individual \textit{test case}. The implementation operates on a queue-based model that leverages a \textbf{multiprocess} architecture, enabling parallelisation of execution.
+
+Once a profiling request is received, the \texttt{Scheduler} checks the availability of free CPU cores (\texttt{\_free\_cpus.get()}). If a core is available, the \textit{test case} is dequeued from the ready queue (\texttt{\_ready\_tests.get()}) and a new process (\texttt{\_profiling\_process}) is launched on that specific core. This process executes the test-case code and collects metrics such as \textbf{execution time} and \textbf{memory usage}.
+\\The collected statistics are saved, and once all \textit{test cases} for a given Challenge have been processed, the profiling process writes the results (\texttt{write\_user\_result}) to a \texttt{result.json} file.
+\\The system maintains two queues that hold the data essential to its operation:
+\begin{itemize}
+    \item \texttt{\_free\_cpus}: a queue managing the available physical CPU cores, allowing the \texttt{Scheduler} to allocate resources efficiently;
+    \item \texttt{\_ready\_tests}: a queue containing the \textit{test cases} waiting to be processed.
+\end{itemize}
+
+The logic of this system is based on a concurrent architecture in which the \texttt{Scheduler} acts as a resource manager, distributing tasks to the \textbf{Profiling Processes} that execute in parallel. This design ensures that the system can handle multiple requests simultaneously and scale with the number of available cores, maximising the utilisation of computational resources.
+
+\newpage
+\begin{figure}
+    \centering
+    \includegraphics[width=1\textwidth]{
+    images/Sequence_Scheduler.png}
+    \caption{Internal Sequence Diagram of the Scheduler}
+    \label{fig:sds}
+\end{figure}

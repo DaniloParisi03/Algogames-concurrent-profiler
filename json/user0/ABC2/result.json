@@ -1,0 +1,41 @@
+{
+    "resultList": [
+        {
+            "idTest": 1,
+            "validity": true,
+            "error": null,
+            "output": "3",
+            "expectedOutput": "3",
+            "group": "easy",
+            "statistiche": {
+                "usedMemory": 117.125,
+                "executionTime": "0.190000"
+            }
+        },
+        {
+            "idTest": 2,
+            "validity": true,
+            "error": null,
+            "output": "8",
+            "expectedOutput": "8",
+            "group": "easy",
+            "statistiche": {
+                "usedMemory": 117.125,
+                "executionTime": "0.190000"
+            }
+        },
+        {
+            "idTest": 3,
+            "validity": false,
+            "error": null,
+            "output": "-1",
+            "expectedOutput": "0",
+            "group": "medium",
+            "statistiche": {
+                "usedMemory": 116.875,
+                "executionTime": "0.190000"
+            }
+        }
+    ],
+    "valid": false
+}

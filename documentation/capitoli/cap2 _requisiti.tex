@@ -1,0 +1,45 @@
+\chapter{System Analysis}
+
+This chapter analyses the functional requirements of the system, with particular attention to those pertaining to the Scheduler.
+
+\section{Functional Requirements}
+\begin{enumerate}
+    \item The system must support the \textbf{compilation} and \textbf{execution} of participants' code.
+    \item The system must allow participants to \textbf{submit} their proposed solution code for a Challenge.
+    \item The system must display to the participant the result of each test case: correct or incorrect.
+    \item The system must detect any errors occurring during the compilation and execution phases.
+    \item The system must allow participants to visualise the call graph of their own code.
+    \item The system must allow leaderboard viewing (including for users who are not logged in).
+    \item The system must provide a ranked leaderboard of participants' solutions. Rankings are based on two reference parameters: execution time and memory usage of the submitted code. \\
+    Each leaderboard is structured around the different test-case scenarios, which are divided into:
+        \begin{itemize}
+            \item best case;
+            \item average case;
+            \item worst case.
+        \end{itemize}
+\end{enumerate}
+
+\newpage
+
+\section{Use Cases Involving Profiling}
+
+Among the various use cases present in the application, ``\textit{Code Submit and Result Reception}'' is the one that requires the use of the Profiler.
+
+\subsection{Submit Challenge}
+\begin{enumerate}
+    \item \textbf{Prerequisites}: the participant must have joined the challenge.
+
+    \item The user uploads a source file through a dedicated interface.
+
+    \item The system performs checks for potentially malicious code.
+
+    \item The user clicks the button to run the tests.
+
+    \item The system sends the test cases and the source file to the Profiling Module. The module generates the results in JSON format.
+
+    \item The Profiling Module generates a Call Graph of the user's code.
+
+    \item If all tests pass, the user may choose to upload their solution.
+
+    \item If the result is valid, the system saves the source file to a database --- potentially overwriting a previous version --- and updates the statistics accordingly. Otherwise, it displays the errors encountered.
+\end{enumerate}

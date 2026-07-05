@@ -1,0 +1,24 @@
+
+\subsection{Internal Operation of the Scheduler}
+
+This sequence diagram, which describes the internal operation of the \texttt{Scheduler}, focuses on how it manages the profiling of each individual \textit{test case}. The implementation operates on a queue-based model that leverages a \textbf{multiprocess} architecture, enabling parallelisation of execution.
+
+Once a profiling request is received, the \texttt{Scheduler} evaluates the availability of free CPU cores via the \texttt{\_free\_cpus.get()} call. If a core is available, the \textit{test case} is dequeued from the ready queue (\texttt{\_ready\_tests.get()}) and a new process (\texttt{\_profiling\_process}) is launched on that specific core. This process executes the test-case code and collects metrics such as \textbf{execution time} and \textbf{memory usage}.
+
+The collected statistics are saved, and once all \textit{test cases} for a given challenge have been processed, the profiling process writes the final results (\texttt{write\_user\_result}) to a \texttt{result.json} file.
+
+The system maintains two queues that hold the data essential to its operation:
+\begin{itemize}
+    \item \texttt{\_free\_cpus}: a queue managing the available CPU cores, allowing the \texttt{Scheduler} to allocate resources efficiently.
+    \item \texttt{\_ready\_tests}: a queue containing the \textit{test cases} waiting to be processed.
+\end{itemize}
+
+The logic of this system is based on a concurrent architecture in which the \texttt{Scheduler} acts as a resource manager, distributing tasks to the \textbf{Profiling Processes} that execute in parallel. This design ensures that the system can handle multiple requests simultaneously and scale with the number of available cores, maximising the utilisation of computational resources.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{
+    images/Sequence_Scheduler.png}
+    \caption{Internal Sequence Diagram of the Scheduler}
+    \label{fig:sds}
+\end{figure}

@@ -1,0 +1,36 @@
+\chapter{Structure and Modules of AlgoGames}
+
+\textit{AlgoGames} is a competitive gamification system for the software development process, structured around two modules: the \textit{Repository Module} and the \textit{Concurrent Profiling Module}.
+
+\section{The Modules}\label{sec:des_sys}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=1\textwidth]{images/Sys_diagramdrawio.png}
+    \caption{General System Architecture Diagram}
+    \label{fig:modules}
+\end{figure}
+
+The Repository Module serves as the user-facing interface and as the central hub for data management, analysis, and storage. The actors within the system are:
+
+\begin{itemize}
+    \item the \textbf{Instructor}, who is responsible for inserting new \textit{Challenges} along with their corresponding \textit{test cases};
+    \item the \textbf{Participant}, i.e.\ a registered user who logs in with credentials. They can browse the available Challenges and choose which ones to attempt.
+\end{itemize}
+
+The core operation of the system is the \texttt{Submit} of code by a Participant, whose goal is to have their code analysed in order to obtain results that determine their standing on the leaderboard.
+
+The submit operation links the two modules (see Figure~\ref{fig:modules}); the data sent by the Repository consists of the participant's source code and the \textit{test cases} for the \textit{Challenge}. The Profiler acts as the evaluation engine: once execution is managed by the \textit{Scheduler}, it analyses the performance statistics.
+
+But why is a Scheduler necessary?
+To answer this question, it is first useful to define which concurrent elements require management via a Scheduler.
+
+The Profiling Module typically analyses $N$ \textit{test cases}, potentially spanning multiple Challenges, which compete for the computational resources needed to collect performance statistics. For correct management of these cases a Scheduler is essential.
+\vspace{0.5cm}
+
+The system generates a \textit{Call Graph}, which allows the Participant to visualise the call structure of their code, including the time spent in each function.
+Upon completion of processing, the Call Graph and the statistics are sent as an image and as \texttt{result.json}, respectively, to the Repository Module, where they are stored. The \texttt{result} data is used by the Repository to update the \textit{Challenge} leaderboards.
+
+\vspace{0.5cm}
+
+Finally, the system makes \textit{box-plots} generated from the profiling results available to the Participant.

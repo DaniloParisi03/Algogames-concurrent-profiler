@@ -1,0 +1,36 @@
+[
+    {
+        "id_challenge": "ABC2",
+        "username": "user0",
+        "linguaggio": "cpp"
+    },
+    {
+        "id": "1",
+        "group": "easy",
+        "input": [
+            1,
+            2
+        ],
+        "output": 3
+    },
+    {
+        "id": "2",
+        "group": "easy",
+        "input": [
+            3,
+            5
+        ],
+        "output": 8
+    },
+    {
+        "id": "3",
+        "group": "medium",
+        "input": [
+            80,
+            -9,
+            7,
+            -78
+        ],
+        "output": 0
+    }
+]

@@ -1,0 +1,101 @@
+\chapter{Call Graph}
+
+In the code development process, a useful tool that helps users understand how their code behaves at runtime is the call graph.
+
+\section{Graph Structure}
+Each node in the graph displays a pair of values:
+
+\begin{itemize}[noitemsep, topsep=0pt]
+    \item The name of the called function.
+    \item The percentage of total execution time spent in that specific function. This helps the Participant identify unoptimised sections of code.
+\end{itemize}
+
+Each edge $(i,j)$ is directed, signifying that in the execution flow of the code $function_i$ calls $function_j$.
+
+\subsection{Graph Example}
+The following example presents a simple C++ program with several internal function calls.
+\newpage
+\begin{figure}
+    \centering
+    % Left column: code
+    \begin{minipage}{0.60\textwidth}
+        \centering
+        \begin{minted}[fontsize=\scriptsize]{cpp}
+void foo1() {
+    for (int i = 0; i < 100000; ++i) {
+        int x = i * i;
+    }
+    foo1();
+}
+
+void foo2() {
+    volatile double sum = 0;
+    for (long long i = 0; i < 500000; ++i) {
+        sum += i % 10;
+   }
+}
+void foo3(){
+    volatile double sum = 0;
+    for (long long i = 0; i < 500000; ++i) {
+        sum += i % 10;
+    }
+    foo2();
+}
+
+int main() {
+    foo1();
+    foo2();
+    foo3();
+    return 0;
+}
+        \end{minted}
+    \end{minipage}
+    \hfill
+    % Right column: image
+    \begin{minipage}{0.35\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/callgraph.png}
+    \end{minipage}
+    \caption{Example code (left) and its corresponding call graph (right).}
+    \label{fig:graph_code}
+\end{figure}
+
+
+\subsection{Graph Generation}
+The call graph is generated using the following procedure:
+
+\begin{enumerate}
+    \item Compile the program with debug symbols:
+    \begin{verbatim}
+    g++ -g -o main main.cpp
+    \end{verbatim}
+    The \texttt{-g} flag instructs the compiler to embed debug information in the executable, which is required for the subsequent function-level analysis.
+
+    \item Execute the program under \texttt{valgrind} using the \texttt{callgrind} tool:
+    \begin{verbatim}
+    valgrind --tool=callgrind ./main
+    \end{verbatim}
+    This step produces an output file (\texttt{callgrind.out.<PID>}) containing information on the number of function calls and estimated execution times.
+
+    \item Generate the graph from the profiling file:
+    \begin{verbatim}
+    gprof2dot -f callgrind callgrind.out.<PID>
+    | dot -Tpng -o callgraph.png
+    \end{verbatim}
+    The \texttt{gprof2dot} tool converts the profiling file into a graph in \texttt{dot} format, which is subsequently rendered as an image (in this case \texttt{PNG}) via the \texttt{Graphviz} package (\texttt{dot} command).
+\end{enumerate}
+
+\bigskip
+
+\noindent The programs used for graph generation are:
+
+\begin{itemize}
+    \item \textbf{Valgrind}: a dynamic analysis framework that includes several profiling and debugging tools. In particular, the \texttt{callgrind} tool collects information on function calls and execution time. It can be installed with \texttt{sudo apt install valgrind}.
+    \item \textbf{gprof2dot}: a Python script that converts profiling data into a viewable graph. Install with \texttt{pip install gprof2dot}.
+    \item \textbf{Graphviz} (\texttt{dot}): a graph visualisation package. It receives a file in DOT language as input and produces graphical representations (PNG, PDF, SVG, etc.). Install with \texttt{sudo apt install graphviz}.
+\end{itemize}
+
+
+\section{Limitations of Call Graphs}
+
+The main limitation of call graphs concerns their size, which can grow considerably even when external libraries or apparently marginal software components are included. The addition of such elements introduces a large number of nodes and edges that inflate the overall representation, making the graph difficult to interpret for the user. In particular, during early stages of analysis --- when the goal is to obtain a high-level overview of the system --- excessive graphical complexity risks compromising readability and reducing the graph's usefulness. Nevertheless, in certain scenarios, call graphs can prove extremely valuable to the Participant.

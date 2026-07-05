@@ -1,0 +1,67 @@
+[
+    {
+        "id_challenge": "ABC1",
+        "username": "user0",
+        "linguaggio": "cpp" 
+    },
+    {
+        "id": "1",
+        "group": "easy",
+        "input": [1, 2],
+        "output": 3
+    },
+    {
+        "id": "2",
+        "group": "easy",
+        "input": [3, 5],
+        "output": 8
+    },
+    {
+        "id": "3",
+        "group": "medium",
+        "input": [80, -9, 7, -78],
+        "output": 0
+    },
+    {
+        "id": "4",
+        "group": "easy",
+        "input": [10, 20, 30],
+        "output": 60
+    },
+    {
+        "id": "5",
+        "group": "medium",
+        "input": [-5, -15, 10],
+        "output": -10
+    },
+    {
+        "id": "6",
+        "group": "easy",
+        "input": [0, 0, 0, 0],
+        "output": 0
+    },
+    {
+        "id": "7",
+        "group": "medium",
+        "input": [100, 200, -50, -250],
+        "output": 0
+    },
+    {
+        "id": "8",
+        "group": "hard",
+        "input": [7, 14, 21, 28],
+        "output": 70
+    },
+    {
+        "id": "9",
+        "group": "easy",
+        "input": [-1, 1],
+        "output": 0
+    },
+    {
+        "id": "10",
+        "group": "medium",
+        "input": [50, 25, 25, -100],
+        "output": 0
+    }
+]
